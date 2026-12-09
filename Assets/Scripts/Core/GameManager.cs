@@ -20,7 +20,6 @@ namespace EscapeDungeon.Core
 
     public class GameManager : MonoBehaviour
     {
-        [SerializeField] private MazeGenerator mazeGenerator;
         [SerializeField] private MazeVisualizer mazeVisualizer;
         [SerializeField] private PlayerController playerController;
         [SerializeField] private PathVisualizer pathVisualizer;
@@ -42,7 +41,7 @@ namespace EscapeDungeon.Core
         public static GameManager Instance { get; private set; }
         public GameState currentState { get; private set; }
         private MazeGrid currentMaze;
-        private DFSSolver dFSSolver;
+        private IPathfinder dFSSolver;
         private int currentRound;
         private int hintsUsedThisRound;
         private int maxHints = 2;
@@ -54,6 +53,7 @@ namespace EscapeDungeon.Core
         private EnemyController currentEnemy;
         private List<ItemController> spawnedItem = new List<ItemController>();
         private int totalRounds;
+        private IMazeGenerator mazeGenerator;
 
         //biến đo thời gian chơi
         private float remainingTime;
@@ -71,6 +71,7 @@ namespace EscapeDungeon.Core
             }
 
             Instance = this;
+            mazeGenerator = new MazeGenerator();
             dFSSolver = new DFSSolver();
         }
 
@@ -205,8 +206,7 @@ namespace EscapeDungeon.Core
             {
                 hubController.UpdateTimer(remainingTime);
             }
-
-            minimap.RevealAroundPlayer();
+            
 
             //Thao tác gọi hint
             if (Input.GetKeyDown(KeyCode.H))
@@ -336,6 +336,14 @@ namespace EscapeDungeon.Core
         {
             if (currentEnemy != null)
             {
+                if (currentEnemy.waypoints != null)
+                {
+                    foreach (var wp in currentEnemy.waypoints)
+                    {
+                        if (wp != null) Destroy(wp.gameObject);
+                    }
+                }
+                
                 Destroy(currentEnemy.gameObject);
                 currentEnemy = null;
             }

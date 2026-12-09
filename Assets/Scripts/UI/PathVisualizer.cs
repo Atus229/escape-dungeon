@@ -1,6 +1,5 @@
 using EscapeDungeon.Core;
 using EscapeDungeon.Maze;
-using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;

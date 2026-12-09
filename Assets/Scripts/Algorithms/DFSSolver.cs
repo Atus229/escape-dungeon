@@ -1,16 +1,18 @@
 using EscapeDungeon.Maze;
-using NUnit.Framework;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using Unity.VisualScripting.Antlr3.Runtime.Collections;
-using UnityEditor;
+
 
 
 namespace EscapeDungeon.Algorithms
 {
-    public class DFSSolver
+    /// <summary>
+    /// Tìm đường đi trong mê cung bằng thuật toán Depth-First Search (DFS).
+    /// Lưu ý: DFS đảm bảo tìm ra đường đi hợp lệ nhưng không đảm bảo đường ngắn nhất (Shortest Path).
+    /// Time Complexity: O(V + E) = O(W * H).
+    /// Space Complexity: O(W * H) cho mảng visited, parent và stack.
+    /// </summary>
+    public class DFSSolver : IPathfinder
     {
         public List<MazeCell> FindPath(MazeGrid maze, MazeCell startCell, MazeCell exitCell)
         {
@@ -24,7 +26,7 @@ namespace EscapeDungeon.Algorithms
             bool found = false;
             
             //guard clause
-            ValidiateInputs(maze, startCell, exitCell);
+            ValidateInputs(maze, startCell, exitCell);
 
             if (MazeCell.IsEqual(startCell,exitCell))
             {
@@ -98,7 +100,7 @@ namespace EscapeDungeon.Algorithms
 
 
 
-        private static void ValidiateInputs(MazeGrid maze, MazeCell startCell, MazeCell exitCell)
+        private static void ValidateInputs(MazeGrid maze, MazeCell startCell, MazeCell exitCell)
         {
             if (maze == null)
             {

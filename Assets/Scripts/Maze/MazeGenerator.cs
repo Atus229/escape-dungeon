@@ -5,12 +5,27 @@ using UnityEngine;
 
 namespace EscapeDungeon.Maze
 {
-    class MazeGenerator : MonoBehaviour
+    /// <summary>
+    /// Sinh mê cung ngẫu nhiên bằng thuật toán Randomized DFS (Recursive Backtracker).
+    /// Time Complexity: O(W * H) - mỗi ô được thăm tối đa một lần.
+    /// Space Complexity: O(W * H) - cho Stack lưu đường đi backtrack.
+    /// </summary>
+    class MazeGenerator : IMazeGenerator
     {
         private System.Random _random = new System.Random();
 
+        public MazeGenerator(int? seed = null)
+        {
+            _random = seed.HasValue ? new System.Random(seed.Value) : new System.Random();
+        }
+
         public void MazeGenerate(MazeGrid maze)
         {
+            if (maze == null)
+            {
+                throw new ArgumentNullException("Bạn chưa khởi tạo maze");
+            }
+            
             //Khởi tạo biến
             var stack = new Stack<MazeCell>();
             var neighbors = new List<MazeCell>();
@@ -19,20 +34,17 @@ namespace EscapeDungeon.Maze
             MazeCell nextCell;
 
             //Các ngoại lệ có thể có
-            if (maze == null)
-            {
-                throw new ArgumentNullException("Bạn chưa khởi tạo maze");
-            }
-
-            if(startCell.X < 0 || startCell.X >= maze.Width || startCell.Y <0 || startCell.Y >= maze.Height)
-            {
-                throw new ArgumentOutOfRangeException("Điểm bắt đầu không thuộc trong maze");
-            }
 
             if(startCell == null)
             {
                 throw new InvalidOperationException("startCell không được null");
             }
+            
+            if(startCell.X < 0 || startCell.X >= maze.Width || startCell.Y <0 || startCell.Y >= maze.Height)
+            {
+                throw new ArgumentOutOfRangeException("Điểm bắt đầu không thuộc trong maze");
+            }
+            
 
             //Code xử lý
             startCell.SetVisited();
@@ -47,7 +59,7 @@ namespace EscapeDungeon.Maze
                 if (neighbors.Count > 0)
                 {
                     nextCell = ChooseRandomNeighbor(neighbors);
-                    RemoveWallsBetween(stack, currentCell, nextCell);
+                    RemoveWallsBetween(currentCell, nextCell);
                     //Đẩy nextCell vào push
                     nextCell.SetVisited();
                     stack.Push(nextCell);
@@ -60,7 +72,7 @@ namespace EscapeDungeon.Maze
 
         }
 
-        private static void RemoveWallsBetween(Stack<MazeCell> stack, MazeCell currentCell, MazeCell nextCell)
+        private static void RemoveWallsBetween(MazeCell currentCell, MazeCell nextCell)
         {
             if (currentCell == null) throw new ArgumentNullException(nameof(currentCell));
             if (nextCell == null) throw new ArgumentNullException(nameof(nextCell));

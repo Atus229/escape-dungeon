@@ -103,15 +103,19 @@ namespace EscapeDungeon.Ui
 
         public void RevealAroundPlayer(){
             var playerCell = mazeVisualizer.WorldToCell(playerTransform.position);
-            Debug.Log($"Player at cell ({playerCell.X},{playerCell.Y})");
 
             if (playerCell.X < 0 || playerCell.X >= mazeWidth || playerCell.Y < 0 || playerCell.Y >= mazeHeight)
             {
                 return;
             }
 
+            if (lastPlayerCell != null && lastPlayerCell.X == playerCell.X && lastPlayerCell.Y == playerCell.Y)
+            {
+                return;
+            }
+            
+            lastPlayerCell = playerCell;
             isRevealed[playerCell.X, playerCell.Y] = true;
-            Debug.Log($"Reveal cell ({playerCell.X},{playerCell.Y})");
 
             RedrawMinimap();
            
@@ -162,7 +166,6 @@ namespace EscapeDungeon.Ui
 
         private void DrawPlayerIcon(int cellX, int cellY)
         {
-            Debug.Log($"DrawPlayerIcon called at cell ({cellX}, {cellY})");
             
             int startX = cellX * pixelPerCell;
             int startY = cellY * pixelPerCell;
@@ -186,7 +189,7 @@ namespace EscapeDungeon.Ui
                     }
                 }
             }
-            Debug.Log($"Center pixel: {centerX}, {centerY}");
+            
         }
 
         private void HandleIsRevealCell(int i, int j, MazeCell cell)
