@@ -2423,7 +2423,6 @@ GameObject:
   m_Component:
   - component: {fileID: 485781279}
   - component: {fileID: 485781278}
-  - component: {fileID: 485781280}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2476,24 +2475,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &485781280
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 485781277}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01b20c7f5af52ed49b06e200c939c0f1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  footstepClip: {fileID: 8300000, guid: 5169ecdc50008f14c89ddb8cf6d5f1db, type: 3}
-  winRoundClip: {fileID: 8300000, guid: 95433accb4ea93c49a0804dcab50355f, type: 3}
-  loseRoundClip: {fileID: 8300000, guid: 2898fc9ec2ff22648bd2ec00af4a6e98, type: 3}
-  itemPickupClip: {fileID: 8300000, guid: 7acada9a6eac90745b7e155d8890c996, type: 3}
-  enemyWalkClip: {fileID: 8300000, guid: ced934334b1771846a85d9346ac52df3, type: 3}
-  enemyAttackClip: {fileID: 8300000, guid: 45c09b923b2e6734b8bc4c5fff927f49, type: 3}
 --- !u!1 &516503792
 GameObject:
   m_ObjectHideFlags: 0
@@ -4526,6 +4507,7 @@ MonoBehaviour:
   _idleTorchLocalRot: {x: 11.2, y: 148.71, z: 90}
   canMove: 1
   allowCursorHandling: 1
+  footstepInterval: 0.4
 --- !u!143 &1116983044
 CharacterController:
   m_ObjectHideFlags: 0
@@ -7323,6 +7305,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1904893984}
   m_CullTransparentMesh: 1
+--- !u!1 &1907720303
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1907720305}
+  - component: {fileID: 1907720304}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1907720304
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1907720303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01b20c7f5af52ed49b06e200c939c0f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  footstepClip: {fileID: 8300000, guid: 5169ecdc50008f14c89ddb8cf6d5f1db, type: 3}
+  winRoundClip: {fileID: 8300000, guid: 95433accb4ea93c49a0804dcab50355f, type: 3}
+  loseRoundClip: {fileID: 8300000, guid: 2898fc9ec2ff22648bd2ec00af4a6e98, type: 3}
+  itemPickupClip: {fileID: 8300000, guid: 7acada9a6eac90745b7e155d8890c996, type: 3}
+  enemyWalkClip: {fileID: 8300000, guid: ced934334b1771846a85d9346ac52df3, type: 3}
+  enemyAttackClip: {fileID: 8300000, guid: 45c09b923b2e6734b8bc4c5fff927f49, type: 3}
+--- !u!4 &1907720305
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1907720303}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 113.186, y: 2.91, z: 38.13}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1916762619
 GameObject:
   m_ObjectHideFlags: 0
@@ -8586,3 +8618,4 @@ SceneRoots:
   - {fileID: 266381385}
   - {fileID: 912213136}
   - {fileID: 2112019997}
+  - {fileID: 1907720305}
