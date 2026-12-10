@@ -1,4 +1,5 @@
 using System;
+using EscapeDungeon.Utils;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -23,6 +24,11 @@ namespace EscapeDungeon.GamePlay {
         private float chaseDuration = 10f;
         private float chaseTimer = 0f;
 
+        [Header("Audio")]
+        public float walkStepInterval = 0.35f;
+        public float hearingRadius = 15f; // Bán kính nghe thấy tiếng chân quái (1.5 ô mê cung)
+        private float _walkTimer = 0f;
+        
         public Transform[] waypoints;
 
         private bool isPunching = false;
@@ -64,9 +70,11 @@ namespace EscapeDungeon.GamePlay {
             if (isChasing)
             {
                 UpdateChase();
+                HandleWalkSound();
                 return;
             }
 
+            HandleWalkSound();
             MoveToCurrentWaypoint();
 
 
@@ -334,6 +342,40 @@ namespace EscapeDungeon.GamePlay {
             bool sameRowApprox = dzEnemyLane <= laneThreshold;
 
             return withinX && sameRowApprox;
+        }
+        
+        private void HandleWalkSound()
+        {
+            if (isPunching || waitTimer > 0f || playerTransform == null)
+            {
+                _walkTimer = 0f;
+                return;
+            }
+
+            if (!isChasing && !isPatrolling)
+            {
+                _walkTimer = 0f;
+                return;
+            }
+
+            float distance = Vector3.Distance(transform.position, playerTransform.position);
+            if (distance > hearingRadius)
+            {
+                _walkTimer = 0f;
+                return;
+            }
+
+            _walkTimer -= Time.deltaTime;
+            if (_walkTimer <= 0f)
+            {
+                _walkTimer = walkStepInterval;
+                float volume = Mathf.Lerp(1f, 0.2f, distance / hearingRadius);
+
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlayOneShot(AudioManager.Instance.enemyWalkClip, volume);
+                }
+            }
         }
     }
 }

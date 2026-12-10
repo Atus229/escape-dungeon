@@ -2423,6 +2423,7 @@ GameObject:
   m_Component:
   - component: {fileID: 485781279}
   - component: {fileID: 485781278}
+  - component: {fileID: 485781280}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2475,6 +2476,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &485781280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485781277}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01b20c7f5af52ed49b06e200c939c0f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  footstepClip: {fileID: 8300000, guid: 5169ecdc50008f14c89ddb8cf6d5f1db, type: 3}
+  winRoundClip: {fileID: 8300000, guid: 95433accb4ea93c49a0804dcab50355f, type: 3}
+  loseRoundClip: {fileID: 8300000, guid: 2898fc9ec2ff22648bd2ec00af4a6e98, type: 3}
+  itemPickupClip: {fileID: 8300000, guid: 7acada9a6eac90745b7e155d8890c996, type: 3}
+  enemyWalkClip: {fileID: 8300000, guid: ced934334b1771846a85d9346ac52df3, type: 3}
+  enemyAttackClip: {fileID: 8300000, guid: 45c09b923b2e6734b8bc4c5fff927f49, type: 3}
 --- !u!1 &516503792
 GameObject:
   m_ObjectHideFlags: 0
@@ -4496,7 +4515,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _moveSpeed: 5
   _gravity: -9.81
-  _mouseSensitivity: 2
+  _mouseSensitivity: 1.2
   _boostMultiplier: 1.5
   _boostDuration: 5
   _baseMoveSpeed: 5
@@ -4777,12 +4796,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96

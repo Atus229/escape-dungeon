@@ -1,6 +1,7 @@
 using EscapeDungeon.Core;
 using EscapeDungeon.Ui;
 using System;
+using EscapeDungeon.Utils;
 using UnityEngine;
 
 
@@ -39,6 +40,9 @@ namespace EscapeDungeon.GamePlay
         public bool canMove = true;
         public bool allowCursorHandling = true;
 
+        [Header("Audio")]
+        public float footstepInterval = 0.4f;
+        private float _footstepTimer = 0f;
         //-------LIFE CYCLE METHOD-------
         #region LifeCycleMethod
         void Awake()
@@ -67,6 +71,7 @@ namespace EscapeDungeon.GamePlay
             UpdateTorchPose();
             HandleGravity();
             HandleRotation();
+            HandleFootstepSound();
 
 
             if(isSpeedBoostActive && Time.time >= boostEndTime)
@@ -226,6 +231,23 @@ namespace EscapeDungeon.GamePlay
             _moveSpeed = _baseMoveSpeed * _boostMultiplier;
         }
 
+        private void HandleFootstepSound()
+        {
+            float h = Input.GetAxisRaw("Horizontal");
+            float v = Input.GetAxisRaw("Vertical");
+            if (new Vector2(h, v).sqrMagnitude <= 0.01f)
+            {
+                _footstepTimer = 0f;
+                return;
+            }
+
+            _footstepTimer -= Time.deltaTime;
+            if (_footstepTimer <= 0f)
+            {
+                _footstepTimer = footstepInterval;
+                AudioManager.Instance?.PlayOneShot(AudioManager.Instance.footstepClip, 0.1f);
+            }
+        }
 
     }
 }

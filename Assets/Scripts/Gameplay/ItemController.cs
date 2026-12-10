@@ -1,4 +1,5 @@
 using EscapeDungeon.Core;
+using EscapeDungeon.Utils;
 using UnityEngine;
 
 namespace EscapeDungeon.GamePlay {
@@ -21,6 +22,7 @@ namespace EscapeDungeon.GamePlay {
 
             if (other.CompareTag("Player"))
             {
+                AudioManager.Instance?.PlayOneShot(AudioManager.Instance.itemPickupClip, 0.2f);
                 switch (itemType)
                 {
                     case ItemType.Potion:

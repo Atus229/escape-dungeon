@@ -4,6 +4,7 @@ using EscapeDungeon.Maze;
 using EscapeDungeon.Ui;
 using System;
 using System.Collections.Generic;
+using EscapeDungeon.Utils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
@@ -472,6 +473,7 @@ namespace EscapeDungeon.Core
 
             if (victoryUI != null)
             {
+                AudioManager.Instance?.PlayOneShot(AudioManager.Instance.winRoundClip, 0.1f);
                 victoryUI.Show(roundElapsed, isFinalRound);
             }
         }
@@ -509,6 +511,7 @@ namespace EscapeDungeon.Core
                 currentEnemy.enabled = false;
             }
 
+            AudioManager.Instance?.PlayOneShot(AudioManager.Instance.loseRoundClip, 0.2f);
             loseUI.Show(roundElapsed);
 
         }

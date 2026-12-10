@@ -1,3 +1,4 @@
+using EscapeDungeon.Utils;
 using UnityEngine;
 
 namespace EscapeDungeon.GamePlay
@@ -28,6 +29,7 @@ namespace EscapeDungeon.GamePlay
             }
 
             Debug.Log("Take Damageee!");
+            AudioManager.Instance?.PlayOneShot(AudioManager.Instance.enemyAttackClip, 0.3f);
             playerController.TakeDamage(damageAmount);
         }
     }
