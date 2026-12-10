@@ -148,8 +148,8 @@ namespace EscapeDungeon.GamePlay
 
         private void HandleMovement()
         {
-            float h = Input.GetAxis("Horizontal");
-            float v = Input.GetAxis("Vertical");
+            float h = Input.GetAxisRaw("Horizontal");
+            float v = Input.GetAxisRaw("Vertical");
 
             Vector3 moveDir = (transform.right * h) + (transform.forward * v);
 

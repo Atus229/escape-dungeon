@@ -4496,7 +4496,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _moveSpeed: 5
   _gravity: -9.81
-  _mouseSensitivity: 1.2
+  _mouseSensitivity: 1.8
   _boostMultiplier: 1.5
   _boostDuration: 5
   _baseMoveSpeed: 5
