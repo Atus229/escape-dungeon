@@ -11,6 +11,19 @@ namespace EscapeDungeon.Ui
     {
         [Header("Quit Confirmation")]
         [SerializeField] private GameObject quitConfirmPanel;
+        
+        // Kiểm tra xem bảng xác nhận thoát có đang mở không
+        public bool IsQuitConfirmOpen => quitConfirmPanel != null && quitConfirmPanel.activeSelf;
+        
+        public override void Hide()
+        {
+            if (quitConfirmPanel != null)
+            {
+                quitConfirmPanel.SetActive(false);
+            }
+            base.Hide();
+        }
+        
         public void Show(float Duration)
         {
             base.Show();

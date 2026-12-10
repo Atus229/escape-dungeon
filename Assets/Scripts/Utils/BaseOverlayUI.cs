@@ -44,7 +44,9 @@ namespace EscapeDungeon.Ui
         protected System.Collections.IEnumerator FadeIn()
         {
             isVisible = true;
-
+            canvasGroup.interactable = true;
+            canvasGroup.blocksRaycasts = true;
+            
             float t = 0f;
             while (t < fadeDuration)
             {
@@ -55,8 +57,7 @@ namespace EscapeDungeon.Ui
             }
 
             canvasGroup.alpha = 1f;
-            canvasGroup.interactable = true;
-            canvasGroup.blocksRaycasts = true;
+            
         }
 
         protected System.Collections.IEnumerator FadeOut()

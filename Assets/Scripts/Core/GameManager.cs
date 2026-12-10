@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 namespace EscapeDungeon.Core
 {
@@ -229,7 +230,7 @@ namespace EscapeDungeon.Core
 
         private void HandlePauseInput()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
             {
                 if(currentState == GameState.Playing)
                 {
@@ -237,7 +238,13 @@ namespace EscapeDungeon.Core
                 }
                 else if(currentState == GameState.Paused)
                 {
-                    Debug.Log("111111111111111111111");
+                    // Nếu đang mở bảng xác nhận thoát -> đóng bảng xác nhận trước, vẫn giữ Pause
+                    if (pauseUI != null && pauseUI.IsQuitConfirmOpen)
+                    {
+                        pauseUI.OnCancelQuit();
+                        return;
+                    }
+                    
                     ResumeGameFromPause();
                 }
             }
@@ -260,6 +267,12 @@ namespace EscapeDungeon.Core
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
+            // Reset trạng thái nút đang focus cũ trên UI
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+            
             //Hiện pausepanel
             if(pauseUI != null)
             {

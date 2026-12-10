@@ -2442,7 +2442,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d388b526ffe43f4d82e313532818149, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mazeGenerator: {fileID: 374531362}
   mazeVisualizer: {fileID: 1501398388}
   playerController: {fileID: 1116983043}
   pathVisualizer: {fileID: 654760391}
@@ -3059,8 +3058,6 @@ GameObject:
   - component: {fileID: 684391855}
   - component: {fileID: 684391859}
   - component: {fileID: 684391858}
-  - component: {fileID: 684391857}
-  - component: {fileID: 684391856}
   m_Layer: 5
   m_Name: ConfirmPanel
   m_TagString: Untagged
@@ -3092,33 +3089,6 @@ RectTransform:
   m_AnchoredPosition: {x: -0.000061035156, y: 0}
   m_SizeDelta: {x: 0.00012207, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &684391856
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 684391854}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c2dd3b12029695a4885ecdaf8acfd6b2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  canvasGroup: {fileID: 684391857}
-  timeText: {fileID: 0}
-  victoryAllRoundPanel: {fileID: 0}
---- !u!225 &684391857
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 684391854}
-  m_Enabled: 0
-  m_Alpha: 0
-  m_Interactable: 0
-  m_BlocksRaycasts: 0
-  m_IgnoreParentGroups: 0
 --- !u!114 &684391858
 MonoBehaviour:
   m_ObjectHideFlags: 0

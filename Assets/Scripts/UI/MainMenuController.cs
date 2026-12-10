@@ -19,6 +19,9 @@ namespace EscapeDungeon.Ui
 
         private void Start()
         { 
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            
             if (newGameConfirmPanel != null)
             {
                 newGameConfirmPanel.SetActive(false);
