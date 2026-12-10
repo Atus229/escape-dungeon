@@ -35,6 +35,7 @@ namespace EscapeDungeon.GamePlay
         private float boostEndTime = 0f;
         private float _xRotation = 0f;
         private Vector3 _velocity;
+        private Vector3 _horizontalMove;
         public bool canMove = true;
         public bool allowCursorHandling = true;
 
@@ -136,7 +137,8 @@ namespace EscapeDungeon.GamePlay
                 _velocity.y += _gravity * Time.deltaTime;
             }
 
-            _cc.Move(_velocity * Time.deltaTime);
+            Vector3 finalMove = _horizontalMove + new Vector3(0f, _velocity.y, 0f);
+            _cc.Move(finalMove * Time.deltaTime);
         }
 
         private void HandleMovement()
@@ -151,9 +153,7 @@ namespace EscapeDungeon.GamePlay
             {
                 moveDir.Normalize();
             }
-            _cc.Move(moveDir * _moveSpeed * Time.deltaTime);
-
-
+            _horizontalMove = moveDir * _moveSpeed;
         }
 
         private void HandleRotation()
@@ -169,8 +169,8 @@ namespace EscapeDungeon.GamePlay
                 return;
             }
 
-            float mouseX = Input.GetAxis("Mouse X") * _mouseSensitivity;
-            float mouseY = Input.GetAxis("Mouse Y") * _mouseSensitivity;
+            float mouseX = Input.GetAxisRaw("Mouse X") * _mouseSensitivity;
+            float mouseY = Input.GetAxisRaw("Mouse Y") * _mouseSensitivity;
 
             // Negate mouseY: Unity's X-axis rotation is inverted relative to mouse movement
             _xRotation -= mouseY;
