@@ -25,9 +25,10 @@ namespace EscapeDungeon.GamePlay {
         private float chaseTimer = 0f;
 
         [Header("Audio")]
-        public float walkStepInterval = 0.35f;
         public float hearingRadius = 15f; // Bán kính nghe thấy tiếng chân quái (1.5 ô mê cung)
-        private float _walkTimer = 0f;
+        private AudioSource _walkAudioSource;
+        [SerializeField] private float patrolPitch = 1.0f;
+        [SerializeField] private float chasePitch = 1.3f;
         
         public Transform[] waypoints;
 
@@ -45,12 +46,16 @@ namespace EscapeDungeon.GamePlay {
         private void Start()
         {
             animator = GetComponent<Animator>();
+            _walkAudioSource = gameObject.AddComponent<AudioSource>();
+            _walkAudioSource.playOnAwake = false;
+            _walkAudioSource.loop = true; // Hết file tự lặp lại nếu quái vẫn đang đi
         }
         private void Update()
         {
 
             if (isPunching)
             {
+                 HandleWalkSound();
                 punchTimer -= Time.deltaTime;
                 if (punchTimer <= 0f)
                 {
@@ -108,7 +113,7 @@ namespace EscapeDungeon.GamePlay {
             var dx = Math.Abs(enemyPosXZ.x - playerPosXZ.x);
             var dy = Math.Abs(enemyPosXZ.z - playerPosXZ.z);
 
-            var sameLineThreshold = 0.5f;
+            var sameLineThreshold = 3.0f;
 
             bool sameColumn = dx <= sameLineThreshold;
             bool sameRow = dy <= sameLineThreshold;
@@ -331,13 +336,13 @@ namespace EscapeDungeon.GamePlay {
             float minX = MathF.Min(wp1XZ.x, wp2XZ.x);
             float maxX = MathF.Max(wp1XZ.x, wp2XZ.x);
 
-            float margin = 0.1f;
+            float margin = 3.5f;
 
             bool withinX = playerPosXZ.x >= minX - margin && playerPosXZ.x <= maxX + margin;
 
             //nam tren truc z
             float dzEnemyLane = MathF.Abs(playerPosXZ.z - enemyPosXZ.z);
-            float laneThreshold = 0.5f;
+            float laneThreshold = 3.0f;
 
             bool sameRowApprox = dzEnemyLane <= laneThreshold;
 
@@ -346,35 +351,53 @@ namespace EscapeDungeon.GamePlay {
         
         private void HandleWalkSound()
         {
-            if (isPunching || waitTimer > 0f || playerTransform == null)
+            if (_walkAudioSource == null || AudioManager.Instance == null || AudioManager.Instance.enemyWalkClip == null)
             {
-                _walkTimer = 0f;
                 return;
             }
 
-            if (!isChasing && !isPatrolling)
+            // Các trường hợp quái ĐỨNG YÊN -> Tắt âm ngay
+            bool isMoving = (isChasing || isPatrolling) && !isPunching && waitTimer <= 0f;
+            if (!isMoving || playerTransform == null)
             {
-                _walkTimer = 0f;
+                if (_walkAudioSource.isPlaying)
+                {
+                    _walkAudioSource.Stop();
+                }
                 return;
             }
 
+            // Ngoài bán kính nghe -> Tắt âm
             float distance = Vector3.Distance(transform.position, playerTransform.position);
             if (distance > hearingRadius)
             {
-                _walkTimer = 0f;
+                if (_walkAudioSource.isPlaying)
+                {
+                    _walkAudioSource.Stop();
+                }
                 return;
             }
 
-            _walkTimer -= Time.deltaTime;
-            if (_walkTimer <= 0f)
+            // Trong tầm nghe & đang bước đi -> Cập nhật âm lượng + nhịp chân, chưa phát thì phát
+            if (_walkAudioSource.clip != AudioManager.Instance.enemyWalkClip)
             {
-                _walkTimer = walkStepInterval;
-                float volume = Mathf.Lerp(1f, 0.2f, distance / hearingRadius);
+                _walkAudioSource.clip = AudioManager.Instance.enemyWalkClip;
+            }
+            _walkAudioSource.volume = Mathf.Lerp(1f, 0.2f, distance / hearingRadius);
+            _walkAudioSource.pitch = isChasing ? chasePitch : patrolPitch;
 
-                if (AudioManager.Instance != null)
-                {
-                    AudioManager.Instance.PlayOneShot(AudioManager.Instance.enemyWalkClip, volume);
-                }
+            if (!_walkAudioSource.isPlaying)
+            {
+                _walkAudioSource.Play();
+            }
+        }
+        
+        private void OnDisable()
+        {
+            // Tự tắt tiếng chân khi thua/thắng màn (GameManager tắt script EnemyController)
+            if (_walkAudioSource != null && _walkAudioSource.isPlaying)
+            {
+                _walkAudioSource.Stop();
             }
         }
     }

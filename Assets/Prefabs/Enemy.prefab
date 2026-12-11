@@ -351,9 +351,12 @@ MonoBehaviour:
   playerTransform: {fileID: 0}
   punchAnimator: {fileID: 5129513372193054331}
   punchYawOffset: -15
-  chaseRange: 10
-  chaseSpeed: 4
+  chaseRange: 40
+  chaseSpeed: 5.2
   chaseRotationSpeed: 10
+  hearingRadius: 30
+  patrolPitch: 1
+  chasePitch: 1.3
   waypoints:
   - {fileID: 0}
   - {fileID: 0}
