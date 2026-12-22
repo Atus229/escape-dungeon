@@ -215,7 +215,9 @@ namespace EscapeDungeon.Core
             {
                 RequestHint();
             }
-            else if (Input.GetKeyDown(KeyCode.L))
+            
+            #if UNITY_EDITOR
+            if (Input.GetKeyDown(KeyCode.L))
             {
                 //TODO khi có đk thua thì xóa
                 HandlePlayerLose();
@@ -225,7 +227,7 @@ namespace EscapeDungeon.Core
                 //TODO khi có đk thua thì xóa
                 HandlePlayerReachExit(); 
             }
-
+            #endif
 
         }
 
@@ -511,7 +513,7 @@ namespace EscapeDungeon.Core
                 currentEnemy.enabled = false;
             }
 
-            AudioManager.Instance?.PlayOneShot(AudioManager.Instance.loseRoundClip, 0.2f);
+            AudioManager.Instance?.PlayOneShot(AudioManager.Instance.loseRoundClip, 0.2f);  
             loseUI.Show(roundElapsed);
 
         }
