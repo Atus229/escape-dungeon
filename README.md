@@ -1,120 +1,113 @@
 # Escape Dungeon
 
-A 3D first-person procedural maze escape game built in Unity 6 (URP) with C#.
+A 3D first-person procedural maze escape game built in Unity `6000.0.23f1` (URP) with C#. Players navigate escalating dungeon grids, trigger limited DFS hint trails, read a fog-of-war minimap, and dodge a corridor-patrolling enemy before the timer or HP hits zero.
 
 ![Unity](https://img.shields.io/badge/Unity-6000.0.23f1-000000?logo=unity)
 ![Language](https://img.shields.io/badge/Language-C%23-239120?logo=csharp)
+![Render%20Pipeline](https://img.shields.io/badge/URP-17.0.3-4B32C3)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20WebGL-0078D6)
 
+<!-- [Cần bổ sung]: GIF gameplay chính 8-12 giây, đặt file tại docs/media/hero-gameplay.gif -->
+![Escape Dungeon Gameplay](docs/media/hero-gameplay.gif)
 
-## Overview
+---
 
-Escape Dungeon challenges players to navigate procedurally generated 3D dungeon mazes and reach the exit before the countdown timer or player HP reaches zero. The game spans three escalating rounds (5x5, 7x7, and 9x9 grids) configured via `ScriptableObject` assets. Players can trigger limited DFS hint trails, track explored corridors on a fog-of-war minimap, and collect potions or speed boosts while avoiding patrolling dungeon enemies.
+## Play & Run Locally
 
-## Features
+- **WebGL Demo:** [https://atus2209.itch.io/escape-dungeon](https://atus2209.itch.io/escape-dungeon)
+- **Open in Unity:**
+  1. Install **Unity `6000.0.23f1`** (with URP `17.0.3`).
+  2. Clone the repo:
+     ```bash
+     git clone https://github.com/Atus229/escape-dungeon.git
+     ```
+  3. Open the folder in Unity Hub using `6000.0.23f1`.
+  4. Open `Assets/_Scenes/HubScene/MainMenu.unity` and press **Play**.
+     - Build Settings currently enable `MainMenu.unity` and `GameplayScene.unity`.
+     - `Assets/_Scenes/TempTopDown.unity` is a standalone algorithm demo scene (not included in build settings) that animates Recursive Backtracking and DFS pathfinding top-down.
 
-- Procedural 3D maze generation with guaranteed solvability from start `(0,0)` to exit `(Width-1, Height-1)`.
-- On-demand DFS hint system rendering a temporary 3D `LineRenderer` path from the player's current cell to the exit.
-- Fog-of-war minimap displaying a 5x5 explored cell window around the player in real time.
-- Three escalating rounds (`5x5`, `7x7`, `9x9`) with configurable time limits and hint counts.
-- Patrolling and corridor-chasing enemy AI with melee hitbox damage and proximity-based footstep audio.
-- Collectible pickups for HP restoration (`Potion`) and temporary movement speed boosts (`SpeedBoost`).
-- Mid-run JSON save/load system that preserves the exact maze wall layout, player position, HP, hints, and timers.
-- Standalone top-down visualizer scene (`TempTopDown.unity`) animating Recursive Backtracking and DFS pathfinding step by step.
+---
 
-## Technical Highlights
+## Round Progression (`Assets/LevelConfig/`)
 
-- **Procedural Maze Generation (`IMazeGenerator` / `MazeGenerator.cs`)**: Uses iterative Randomized DFS (Recursive Backtracking) with an explicit `Stack<MazeCell>` on a pure C# `MazeGrid` to carve a spanning-tree maze in O(W * H) time without `MonoBehaviour` coupling.
-- **Hint Pathfinding (`IPathfinder` / `DFSSolver.cs`, `PathVisualizer.cs`)**: Implements iterative Depth-First Search with `visited[,]` and `parent[,]` backtracking behind the `IPathfinder` interface, rendering the reconstructed cell path onto a 3D `LineRenderer` for 5 seconds.
-- **Fog-of-War Minimap (`MinimapController.cs`)**: Writes explored cell walls, floor, exit marker, and player icon onto a point-filtered `Texture2D` (`5x5` local window), caching `lastPlayerCell` to skip redraws until the player crosses into a new cell.
-- **Mid-Run JSON Persistence (`LocalSaveSystem.cs`, `GameManager.cs`, `GameProgressData.cs`)**: Serializes `PlayerData` (including flattened `List<MazeCell>` wall states and player transform) to `Application.persistentDataPath/save.json` via `JsonUtility`, allowing `RebuildMazeFromSave` to restore an in-progress maze without regenerating a new layout.
-- **Data-Driven Progression & UI Architecture (`LevelConfig.cs`, `GameManager.cs`, `BaseOverlayUI.cs`)**: Uses `ScriptableObject` round configs, a `GameState` enum state machine (`MainMenu`, `Playing`, `Paused`, `Victory`, `Lose`), and a shared `BaseOverlayUI` base class with `CanvasGroup` fade coroutines for `VictoryUI`, `LoseUI`, and `PauseUI`.
-- **Corridor Enemy Placement & AI (`GameManager.cs`, `EnemyController.cs`, `EnemyHitBox.cs`)**: Scans the middle maze row (`FindLaneInRow`) for a contiguous open corridor of at least 3 cells to spawn waypoints, then drives patrol, FOV/axis-aligned chase, `Animator` punch triggers, and distance-attenuated `AudioSource` footsteps.
+| Round | Asset | Grid Size | Time Limit | Max Hints |
+| :--- | :--- | :---: | :---: | :---: |
+| 1 | `LevelConfig1.asset` | `5 x 5` | `60s` | `2` |
+| 2 | `LevelConfig2.asset` | `7 x 7` | `120s` | `2` |
+| 3 | `LevelConfig3.asset` | `9 x 9` | `150s` | `3` |
 
-## Project Structure
+---
 
-```text
-Assets/
-├── _Scenes/
-│   ├── HubScene/MainMenu.unity       # Entry scene with New Game, Load Game, and How To Play UI
-│   ├── GameplayScene.unity           # Main 3D first-person maze gameplay scene
-│   └── TempTopDown.unity             # Standalone algorithm visualization demo scene
-├── LevelConfig/                      # ScriptableObject round configs (5x5, 7x7, 9x9)
-└── Scripts/
-    ├── Algorithms/
-    │   ├── IPathfinder.cs            # Pure C# pathfinding interface
-    │   └── DFSSolver.cs              # Iterative DFS pathfinder with parent backtracking
-    ├── Core/
-    │   ├── GameManager.cs            # Scene singleton coordinating rounds, state, spawning, and saves
-    │   ├── LevelConfig.cs            # ScriptableObject definition for round parameters
-    │   ├── LocalSaveSystem.cs        # JsonUtility read/write helper for save.json
-    │   └── PlayerData.cs             # Root serializable save DTO (with GameProgressData, Profile, Setting)
-    ├── Gameplay/
-    │   ├── PlayerController.cs       # First-person CharacterController movement, mouse look, and footsteps
-    │   ├── EnemyController.cs        # Waypoint patrol, corridor chase, punch state, and proximity audio
-    │   ├── EnemyHitBox.cs            # Trigger collider applying damage during enemy punch animations
-    │   └── ItemController.cs         # Pickup triggers for Potion and SpeedBoost items
-    ├── Maze/
-    │   ├── IMazeGenerator.cs         # Pure C# maze generation interface
-    │   ├── MazeGenerator.cs          # Iterative Recursive Backtracker implementation
-    │   ├── MazeGrid.cs               # 2D MazeCell grid model and bounds helpers
-    │   ├── MazeCell.cs               # Cell coordinates, visited flag, and 4-wall state
-    │   └── MazeVisualizer.cs         # 3D mesh instantiation and grid/world coordinate conversion
-    ├── UI/
-    │   ├── HubController.cs          # HUD updates for HP, timer, round, hints, and item icons
-    │   ├── MinimapController.cs      # Dynamic Texture2D fog-of-war minimap renderer
-    │   ├── PathVisualizer.cs         # 3D LineRenderer hint path display
-    │   ├── MainMenuController.cs     # Main menu navigation and confirmation dialogs
-    │   ├── PauseUI.cs / VictoryUI.cs / LoseUI.cs  # Modal overlays inheriting BaseOverlayUI
-    │   └── SessionConfig.cs          # Static cross-scene session state
-    ├── Utils/
-    │   ├── AudioManager.cs           # DontDestroyOnLoad SFX manager
-    │   └── BaseOverlayUI.cs          # Shared CanvasGroup fade-in/out base class
-    └── MazeTopDownDemo.cs            # Coroutine-based top-down maze & DFS visualizer
-```
+## Key Scripts and Responsibilities
+
+All authored scripts live under `Assets/Scripts/`. Runtime gameplay flows through `GameManager.cs` inside `GameplayScene.unity`:
+
+- **Maze Generation (`Maze/IMazeGenerator.cs`, `Maze/MazeGenerator.cs`, `Maze/MazeGrid.cs`, `Maze/MazeCell.cs`, `Maze/MazeVisualizer.cs`)**
+  - `GameManager.StartRound()` creates a `MazeGrid` from `(0,0)` to `(Width-1, Height-1)` and calls `MazeGenerator.MazeGenerate()` (iterative Randomized DFS with an explicit `Stack<MazeCell>`, pure C#, no `MonoBehaviour` coupling).
+  - `MazeVisualizer.InitializeMaze()` instantiates the 3D wall/floor/exit prefabs and provides `CellToWorld()` / `WorldToCell()` coordinate conversion.
+- **Hint Pathfinding (`Algorithms/IPathfinder.cs`, `Algorithms/DFSSolver.cs`, `UI/PathVisualizer.cs`)**
+  - Pressing `H` calls `GameManager.RequestHint()` → `DFSSolver.FindPath()` (iterative DFS using `visited[,]` and `parent[,]` arrays; guarantees a valid path, not shortest path).
+  - `PathVisualizer.ShowPath(path, 5)` renders the cell path on a 3D `LineRenderer` for 5 seconds, then calls `GameManager.OnHintTrailFinished()`.
+- **Fog-of-War Minimap (`UI/MinimapController.cs`)**
+  - `MinimapController.initMiniMap()` allocates a point-filtered `Texture2D` covering a `5x5` local window (`radius = 2`).
+  - `Update()` → `RevealAroundPlayer()` caches `lastPlayerCell` and only calls `RedrawMinimap()` when the player enters a new cell.
+- **Player Movement & Pickups (`Gameplay/PlayerController.cs`, `Gameplay/ItemController.cs`)**
+  - First-person `CharacterController` movement, mouse look (clamped `-80°` to `80°`), walking animation, torch idle pose, and timed footstep SFX.
+  - Entering an `Exit` trigger invokes `GameManager.HandlePlayerReachExit()` after a 2-second delay; collecting `Potion` (+20 HP by default) or `SpeedBoost` (`1.5x` speed for `5s`) updates `GameManager` and HUD item icons.
+- **Enemy Patrol & Combat (`Gameplay/EnemyController.cs`, `Gameplay/EnemyHitBox.cs`)**
+  - `GameManager.SpawnEnemyForRound()` scans the middle maze row via `FindLaneInRow()` for at least 3 contiguous open cells and spawns two waypoints.
+  - `EnemyController` alternates patrol, axis-aligned/FOV chase (`IsPlayerWithinPatrolSegment`), punch animation flags, and distance-attenuated footstep audio. `EnemyHitBox.OnTriggerEnter()` applies damage (`50` by default) only when `animator.GetBool("isPunching")` is true.
+- **State, HUD & JSON Persistence (`Core/GameManager.cs`, `Core/LocalSaveSystem.cs`, `Core/PlayerData.cs`, `UI/HubController.cs`, `UI/MainMenuController.cs`, `Utils/BaseOverlayUI.cs`, `Utils/AudioManager.cs`)**
+  - `GameManager` coordinates the `GameState` enum (`MainMenu`, `Playing`, `Paused`, `Victory`, `Lose`), updates `HubController`, shows `PauseUI` / `VictoryUI` / `LoseUI` (inheriting `BaseOverlayUI` fade coroutines), and saves/rebuilds mid-run maze walls via `LocalSaveSystem` (`JsonUtility` writing to `Application.persistentDataPath/save.json`).
+
+---
 
 ## Controls
 
-- **W / A / S / D** or **Arrow Keys**: Move (`Horizontal` / `Vertical` axes)
-- **Mouse**: Look around (`Mouse X` / `Mouse Y`; Left Click to lock cursor)
-- **H**: Display DFS hint path to the exit
-- **Esc** or **P**: Pause / Resume game
+| Key | Action |
+| :--- | :--- |
+| `W / A / S / D` or Arrow Keys | Move (`Horizontal` / `Vertical` axes) |
+| Mouse | Look around (Left Click locks cursor) |
+| `H` | Trigger DFS hint path (`5s` trail) |
+| `Esc` or `P` | Pause / Resume (also closes quit confirmation first) |
 
-## How to Run
+> **Input & WebGL Notes:** Although `com.unity.inputsystem` (`1.11.2`) is present in `Packages/manifest.json`, authored gameplay scripts currently read from the **Legacy Input Manager** (`Input.GetAxisRaw`, `Input.GetKeyDown`, `Input.GetMouseButtonDown`). On **WebGL**, `Cursor.lockState = CursorLockMode.Locked` requires a user click gesture to lock the pointer, and `LocalSaveSystem` uses `System.IO.File` over `Application.persistentDataPath` (browser IndexedDB-backed).
 
-### Play Online
-https://atus2209.itch.io/escape-dungeon
+---
 
-### Open in Unity
-1. Install **Unity `6000.0.23f1`**.
-2. Clone the repository:
-   ```bash
-   git clone https://github.com/Atus229/escape-dungeon.git
-   ```
-3. Open the cloned folder in Unity Hub using Unity `6000.0.23f1`.
-4. Open `Assets/_Scenes/HubScene/MainMenu.unity` and press **Play** (or open `Assets/_Scenes/TempTopDown.unity` and press **Space** to watch the step-by-step maze generation and DFS visualization).
+## Visual Preview
 
-## My Role & Contributions
+| Feature | Preview |
+| :--- | :--- |
+| Main Menu (`New Game`, `Load Game`, `How To Play`) | <!-- [Cần bổ sung] --> ![Main Menu](docs/media/main-menu.png) |
+| `H` hint `LineRenderer` trail & `5x5` fog-of-war minimap | <!-- [Cần bổ sung] --> ![Hint and Minimap](docs/media/hint-and-minimap.gif) |
+| Corridor enemy patrol, chase & punch | <!-- [Cần bổ sung] --> ![Enemy Chase](docs/media/enemy-chase.gif) |
+| `TempTopDown.unity` maze carving & DFS solving demo | <!-- [Cần bổ sung] --> ![Top-Down Visualizer](docs/media/topdown-visualizer.gif) |
 
-Solo Developer
+---
 
-## What I Learned / Future Improvements
+## My Contributions
 
-- **Decoupling Algorithms from Unity**: Separating `IMazeGenerator` and `IPathfinder` from `MonoBehaviour` scripts made the grid logic easier to reason about and allows swapping `DFSSolver` for BFS or A* without touching `GameManager`.
-- **Enemy AI Refactoring**: `EnemyController` currently moves via `transform.position` translation and boolean flags; migrating it to an explicit enum-based FSM (`Patrol`, `Chase`, `Attack`) backed by `NavMeshAgent` or grid-based pathfinding would prevent wall clipping.
-- **Decoupling `GameManager`**: Splitting spawning, timer management, and save serialization out of `GameManager.cs` (~880 lines) into focused components would improve maintainability.
-- **Automated Testing & Polish**: Adding NUnit tests (`com.unity.test-framework`) for `MazeGenerator` connectivity and `DFSSolver` path validity, fixing the `HubController` HP slider ratio and `OverrideRound` early return, and removing debug hotkeys (`E`/`L`) before release.
+**Role:** Solo Developer <!-- [Cần bổ sung/xác nhận nếu có làm nhóm vì bản local không có thư mục .git] -->
 
-## Credits
+- **Authored:** All scripts under `Assets/Scripts/` (procedural maze generator, iterative DFS solver, `GameManager` round/save loop, first-person controller, enemy patrol/chase logic, minimap `Texture2D` renderer, HUD/overlay UI), `LevelConfig1–3.asset`, and the scenes `MainMenu.unity`, `GameplayScene.unity`, and `TempTopDown.unity`.
+- **External Packages & Third-Party Assets:**
+  - Unity packages (`Packages/manifest.json`): URP `17.0.3`, Input System `1.11.2`, uGUI / TextMeshPro `2.0.0`, Cinemachine `3.1.6`, AI Navigation `2.0.4`, Post Processing `3.4.0`, Unity Test Framework `1.4.5`.
+  - Third-party assets in `Assets/`: `Adventure UI Kit`, `BTM_Assets`, `KayKit_Character_Animations_1.1`, `KayKit_Skeletons_1.1_FREE`, `N2Studio`.
 
-- **Unity Packages**: Universal Render Pipeline (`17.0.3`), TextMeshPro / uGUI (`2.0.0`), Cinemachine (`3.1.6`), AI Navigation (`2.0.4`), Input System (`1.11.2`), Unity Test Framework (`1.4.5`)
-- **Third-Party Assets (in `Assets/`)**:
-  - `Adventure UI Kit` (UI sprites and `LuckiestGuy` font)
-  - `BTM_Assets/BTM_Items_Gems` (item pickup 3D models)
-  - `KayKit_Character_Animations_1.1` & `KayKit_Skeletons_1.1_FREE` (character/enemy models and animations)
-  - `N2Studio` (dungeon environment assets)
+---
+
+## Technical Trade-offs and Next Steps
+
+- **`GameManager` Coupling & `OverrideRound` Fall-Through:** `GameManager.cs` (~884 lines) currently owns round state, timers, spawning, hints, and JSON serialization. In `Start()`, the `SessionConfig.OverrideRound > 0` branch calls `StartRound(roundToPlay)` without returning, so it falls through into `LocalSaveSystem.Load()`. Next step: add the missing `return;` and split spawning and save/load logic into dedicated components.
+- **`HubController` HP Slider Calculation:** `HubController.UpdateHP()` currently sets `hpSlider.value` to `(float)maxHP - currentHP` instead of a normalized ratio `(float)currentHP / maxHP`. Fix this ratio and add basic NUnit tests (`com.unity.test-framework`) covering `MazeGenerator` connectivity and `DFSSolver` path validity.
+- **Enemy Movement:** `EnemyController` translates `transform.position` using boolean flags (`isPatrolling`, `isChasing`, `isPunching`) restricted to a single straight patrol segment (`IsPlayerWithinPatrolSegment`) instead of `NavMeshAgent` or grid pathfinding. Refactoring it to an explicit `enum` state machine backed by grid/NavMesh movement will remove segment constraints and avoid wall clipping.
+
+*(Note: Debug hotkeys `E` and `L` in `GameManager.Update()` are already guarded by `#if UNITY_EDITOR`.)*
+
+---
 
 ## Contact
 
-- **GitHub**: [https://github.com/Atus229](https://github.com/Atus229)
-- **Email**: tuanhvole989@gmail.com
+- **GitHub:** [https://github.com/Atus229](https://github.com/Atus229)
+- **Email:** tuanhvole989@gmail.com
